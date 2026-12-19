@@ -105,14 +105,24 @@ export async function getOrder(ctx: Context, orderId: string): Promise<Order | n
   if (!res.ok) return null;
   const a = res.value ?? {};
   const o = isPlain(a.order) ? a.order : a;
-  const rawLines = firstDefined(o.lines, o.items, o.order_lines, o.line_items, o.contents, o.basket, o.meals, o.products, a.lines, a.items);
+  const rawLines = firstDefined(
+    o.lines, o.items, o.order_lines, o.line_items, o.contents, o.basket, o.meals, o.products,
+    o.box_items, o.selected_meals, o.entries, o.lineItems, o.orderLines,
+    a.lines, a.items, a.order_lines, a.line_items, a.contents, a.basket, a.meals, a.products,
+  );
   const lines: Line[] = asArray(rawLines).map((l, i) => {
     const line = isPlain(l) ? l : {};
-    const minor = firstDefined(line.price_minor, line.amount_minor, line.unit_price_minor, line.price_cents);
-    const major = firstDefined(line.price, line.amount, line.unit_price, line.meal_price, line.unit_price_amount);
+    const minor = firstDefined(
+      line.price_minor, line.amount_minor, line.unit_price_minor, line.price_cents, line.total_minor, line.line_total_minor,
+    );
+    const major = firstDefined(
+      line.price, line.amount, line.unit_price, line.meal_price, line.unit_price_amount,
+      line.total, line.line_total, line.cost, line.value,
+      isPlain(line.price) ? firstDefined(line.price.amount, line.price.value, line.price.unit, line.price.total) : undefined,
+    );
     return {
       id: firstString(line.line_id, line.id, line.item_id, `${orderId}-line-${i + 1}`),
-      name: typeof l === "string" ? l : firstString(line.name, line.item_name, line.meal, line.meal_name, line.title, line.item, line.product, line.product_name, line.description),
+      name: typeof l === "string" ? l : firstString(line.name, line.item_name, line.meal, line.meal_name, line.title, line.item, line.product, line.product_name, line.description, line.label, line.dish, line.dish_name),
       priceMinor: minor !== undefined ? num(minor, 0) : priceToMinor(major),
       raw: line,
     };
@@ -147,7 +157,10 @@ export async function getSubscription(ctx: Context, subscriptionId: string): Pro
     id: firstString(s.subscription_id, s.id, subscriptionId),
     customer: firstString(s.customer, s.customer_id, a.customer),
     status: firstString(s.status, a.status),
-    deliveryDay: firstString(s.delivery_day, s.deliveryDay, s.day, s.delivery, a.delivery_day),
+    deliveryDay: firstString(
+      s.delivery_day, s.deliveryDay, s.delivery_day_name, s.delivery_weekday, s.weekday,
+      s.day, s.delivery, s.delivery_day_of_week, a.delivery_day,
+    ),
     meals,
     raw: s,
   };

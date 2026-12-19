@@ -20,8 +20,14 @@ export function missingRefund(item: string, amount: number): string {
   return sign(`I'm sorry the ${item} was missing from your box. I've refunded ${money(amount)} to your card.`);
 }
 
-export function spoiledCredit(item: string, amount: number): string {
-  return sign(`I'm sorry the ${item} arrived spoiled. I've added ${money(amount)} of store credit to your order.`);
+// R4: spoiled meals are refunded to the card, not credited.
+export function spoiledRefund(item: string, amount: number): string {
+  return sign(`I'm sorry the ${item} arrived spoiled. I've refunded ${money(amount)} to your card.`);
+}
+
+// R3: a missing-item refund over the desk's own limit waits for approval.
+export function approvalPending(): string {
+  return sign(`Thanks for your patience — this refund needs a quick approval before I can release it. I'll be back in touch shortly.`);
 }
 
 export function spoiledNeedPhoto(item: string): string {
@@ -55,6 +61,11 @@ export function officeAcknowledged(): string {
 
 export function officeRejected(): string {
   return sign(`Thanks for your patience. I'm sorry, but we couldn't approve that change on this office order. Please reply and we'll look at another option.`);
+}
+
+// Policy ("contact us within 7 days") + R1: the window is counted in Europe/Dublin.
+export function outsideWindow(): string {
+  return sign(`I'm sorry to hear something was wrong with your box. Our policy only lets me refund items reported within 7 days of delivery, so I've asked a colleague to look at this for you.`);
 }
 
 export function askItem(): string {

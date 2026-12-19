@@ -62,16 +62,25 @@ export function isoWeek(date: { y: number; m: number; d: number }): string {
   return `${isoYear}-W${String(week).padStart(2, "0")}`;
 }
 
+// R2: the packing cutoff of a delivery day. It is two local (Europe/Dublin) days before the
+// delivery, at that delivery day's cutoff time:
+//   Tuesday boxes close Sunday 18:00; Thursday boxes close Tuesday 12:00; Saturday boxes close Thursday 18:00.
+// Changes after the cutoff apply to the following week.
+const CUTOFF_HOUR: Record<number, number> = { 2: 18, 4: 12, 6: 18 };
+export function cutoffHour(weekday: number): number {
+  return CUTOFF_HOUR[weekday] ?? 18;
+}
+
 // The delivery week a change now applies to, for a given delivery weekday.
 // Returns the ISO week of the targeted box's delivery date (after the cutoff shifts it a week).
-export function targetDeliveryWeek(nowIso: string, weekday: number): { week: string; delivery: { y: number; m: number; d: number } } {
+export function targetDeliveryWeek(nowIso: string, weekday: number): { week: string; delivery: { y: number; m: number; d: number }; afterCutoff: boolean } {
   const now = localParts(nowIso);
   const delta = (weekday - now.weekday + 7) % 7;
   let delivery = addDays(now, delta);
-  // Cutoff is two local days before delivery, at 18:00. Compare in local time.
-  let after = false;
-  if (delta < 2) after = true;
-  else if (delta === 2) after = now.hh * 60 + now.mm >= 18 * 60;
-  if (after) delivery = addDays(now, delta + 7);
-  return { week: isoWeek(delivery), delivery };
+  const hour = cutoffHour(weekday);
+  let afterCutoff = false;
+  if (delta < 2) afterCutoff = true;
+  else if (delta === 2) afterCutoff = now.hh * 60 + now.mm >= hour * 60;
+  if (afterCutoff) delivery = addDays(now, delta + 7);
+  return { week: isoWeek(delivery), delivery, afterCutoff };
 }

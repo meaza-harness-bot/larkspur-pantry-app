@@ -29,7 +29,8 @@ async function findPrimary(ctx: Context, orderId: string, customer: string, self
     const other = id === self.id ? intent : await classifyIntent(ctx, t.text);
     if (family(other) === selfFamily) group.push(id);
   }
-  return group[0] ?? self.id;
+  // R6: the ticket that just arrived is the later complaint, so merge it into any earlier one.
+  return group.find((id) => id !== self.id) ?? self.id;
 }
 
 async function officeFlow(ctx: Context, ticket: Ticket, order: Order | null, intent: Intent): Promise<Result> {
@@ -101,11 +102,18 @@ export async function onTicket(ctx: Context, delivery: Delivery): Promise<Result
 export async function onApproval(ctx: Context, delivery: Delivery): Promise<Result> {
   const p = delivery.payload ?? {};
   const approvalId = firstString(p.approval_id, p.approvalId, p.id);
-  const subject = firstString(p.subject);
+  let subject = firstString(p.subject);
   let decision = firstString(p.decision, p.status).toLowerCase();
+  let by = firstString(p.by, p.approver);
+  let channel = firstString(p.channel);
   if (approvalId) {
     const res = (await change(ctx, "teamchat_get_approval", { approval_id: approvalId })).value;
-    if (isPlain(res)) decision = firstString(res.status, res.decision, decision).toLowerCase();
+    if (isPlain(res)) {
+      decision = firstString(res.status, res.decision, decision).toLowerCase();
+      by = firstString(res.by, res.approver, by);
+      channel = firstString(res.channel, channel);
+      subject = firstString(res.subject, subject);
+    }
   }
 
   let ticket = subject ? await getTicket(ctx, subject) : null;
@@ -115,20 +123,26 @@ export async function onApproval(ctx: Context, delivery: Delivery): Promise<Resu
   }
   if (!ticket) return { status: "handled", summary: "Approval decision for a subject with no ticket; nothing to do." };
 
+  // Which rule the approval belongs to: Aoife's accounts approval (R3) or Tomàs's office
+  // approval (R5). Read it from the world's approval data, not from memory.
+  const office = /office|tomas|tom\u00e1s|tom\b/i.test(by) || /office/i.test(channel) || ticket.customer.toLowerCase().startsWith("office-");
+  const accounts = !office || /aoife|account/i.test(by) || /account/i.test(channel);
+
   if (decision === "approved") {
     const orderId = firstString(ticket.orderId);
     const order = orderId ? await getOrder(ctx, orderId) : null;
     const intent = await classifyIntent(ctx, ticket.text);
-    const result = await execute(ctx, ticket, order, intent, "");
-    return { status: result.status, summary: `Approved by the office channel: ${result.summary} (R5).` };
+    const options = accounts ? { approvedMissing: true } : { approvedOffice: true };
+    const result = await execute(ctx, ticket, order, intent, "", options);
+    return { status: result.status, summary: `Approval granted (${accounts ? "R3" : "R5"}): ${result.summary}` };
   }
   if (!/reject|deny|declin|refus/.test(decision)) {
-    return { status: "deferred", summary: "The approval has no decision yet; waiting (R5)." };
+    return { status: "deferred", summary: "The approval has no decision yet; waiting (R3/R5)." };
   }
 
   await reply(ctx, ticket.id, R.officeRejected(), "office-rejected");
   await status(ctx, ticket.id, "solved");
-  return { status: "handled", summary: "The office order request was not approved; told the customer (R5)." };
+  return { status: "handled", summary: "The refund or change was not approved; told the customer (R3/R5)." };
 }
 
 export async function onRefundSettled(_ctx: Context, delivery: Delivery): Promise<Result> {

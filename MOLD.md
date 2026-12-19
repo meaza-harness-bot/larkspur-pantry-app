@@ -1,12 +1,12 @@
-# Mold: Larkspur Pantry (version 1)
+# Mold: Larkspur Pantry (version 2)
 
 Operate the Larkspur Pantry box desk end-to-end, handling customer tickets (skips, pauses, cancels, address changes, meal swaps, missing/spoiled item complaints), communicating warmly, updating kitchen and accounts systems correctly, and handling office customer orders with Tomás's approval.
 
 ## Rules
 - **R1** Count business days and dates using the Europe/Dublin time zone. _(source: **DEFAULT**: Implied by Irish local time and kitchen cutoffs operating in Irish time.)_
-- **R2** For delivery days, packing cutoffs in Irish time are: Tuesday boxes close Sunday 18:00, Thursday boxes Tuesday 18:00, Saturday boxes Thursday 18:00. Changes after the cutoff apply to the following week. _(source: declan, question 4)_
-- **R3** Missing items are refunded to the card at the meal's price. _(source: aoife, question 7)_
-- **R4** Spoiled items get store credit for the meal, and only with a photo; without a photo ask for one and move no money. _(source: aoife, question 7)_
+- **R2** For delivery days, packing cutoffs in Irish time are: Tuesday boxes close Sunday 18:00, Thursday boxes Tuesday 12:00, Saturday boxes Thursday 18:00. Changes after the cutoff apply to the following week. _(source: the request)_
+- **R3** Missing items are refunded to the card at the meal's price, but missing item refunds over €20 require Aoife's approval in #accounts. _(source: the request)_
+- **R4** Spoiled items are refunded to the card for the meal, and only with a photo; without a photo ask for one and move no money. _(source: the request)_
 - **R5** Office customers (customer IDs starting office-) require Tomás's approval in #office-orders for any refund or change on an office order. _(source: tomas, question 10)_
 - **R6** When a customer complains twice about the same box, merge the second ticket into the first and act once. _(source: roisin, question 20)_
 - **R7** Sign all customer replies 'The Larkspur Pantry team' and keep them short and warm. _(source: roisin, question 5)_

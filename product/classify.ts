@@ -12,8 +12,8 @@ const INTENTS: Intent[] = [
 ];
 
 const KEYWORDS: Array<[Intent, RegExp]> = [
-  ["missing_item", /missing|not in (my|the) box|did ?n[o']?t (arrive|come|turn up)|was ?n[o']?t in|absent|never arrived|no \w+ in (my|the) box|short(ed)? (of|by)/i],
-  ["spoiled_item", /spoil|mou?ld|damag|rotten|gone off|off\b|smell|sour|leak|bruis|squash|mushy|unusable/i],
+  ["missing_item", /missing|not in (my|the) box|did ?n[o']?t (arrive|come|turn up|get|receive)|was ?n[o']?t in|absent|never (arrived|got|received|came)|no \w+ in (my|the) box|short(ed)? (of|by)|left (out|off)|forgot( to (pack|include))?|not received|never showed/i],
+  ["spoiled_item", /spoil|mou?ld|mold|damag|rotten|rot\b|gone off|off\b|smell|sour|leak|bruis|squash|mushy|unusable|inedible|stale|wilted|bad\b/i],
   ["skip", /skip/i],
   ["pause", /pause|put (my|the) box on hold|hold my (box|subscription)|suspend/i],
   ["cancel", /cancel|end my (subscription|box)|stop my (subscription|box)/i],
